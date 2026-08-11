@@ -28,6 +28,8 @@ turn = "x"
 winningLabel = None
 Drawlabel = None
 game_over = False
+
+
 def checkForWin(player):
     if board[1] == board[2] and board[2] == board[3] and board[3] == player:
         return True
@@ -53,6 +55,8 @@ def checkForWin(player):
     elif board[3] == board[5] and board[5] == board[7] and board[7] == player:
         return True
 
+    return False
+
 
 def checkfordraw():
     for i in board.keys():
@@ -62,24 +66,86 @@ def checkfordraw():
     return True
 
 
+def minimax(
+    board, ismaxmizing
+):  # ismaximizing is used for checking if the game will be played by the computer
+    if checkForWin("o"):  # win computer
+        return 1
+    if checkForWin("x"):  # win player
+        return -1
+    if checkfordraw():  # draw
+        return 0
+
+    if ismaxmizing:
+        bestscore = -100
+        for key in board.keys():
+            if board[key] == " ":
+                board[key] = "o"
+                score = minimax(board, False)
+                board[key] = " "
+
+                if score > bestscore:
+                    bestscore = score
+
+        return bestscore
+    else:
+        bestscore = 100
+        for key in board.keys():
+            if board[key] == " ":
+                board[key] = "x"
+                score = minimax(board, True)
+                board[key] = " "
+
+                if score < bestscore:
+                    bestscore = score
+
+        return bestscore
+
+
+def computer_Play():
+    bestscore = -100
+    bestmove = 0
+    for key in board.keys():
+        if board[key] == " ":
+            board[key] = "o"
+            score = minimax(board, False)
+            board[key] = " "
+
+            if score > bestscore:
+                bestscore = score
+                bestmove = key
+
+    board[bestmove] = "o"
+
+
+def update_board():
+    for key in board.keys():
+        buttons_list[key - 1]["text"] = board[key]
+
+
 def play(event):
     global turn, winningLabel, Drawlabel
-    global game_over  
+    global game_over
+
     if game_over == True:
         return
 
     button = event.widget
     buttontext = str(button)
     clicked = buttontext[-1]
+
     if clicked == "n":
         clicked = 1
     else:
         clicked = int(clicked)
-    # print(clicked)
+
     if button["text"] == " ":
+
         if turn == "x":
             button["text"] = "X"
             board[clicked] = turn
+
+            # Check if player won
             if checkForWin(turn) == True:
                 winningLabel = Label(
                     frame1,
@@ -87,29 +153,58 @@ def play(event):
                     bg="orange",
                     font=("Arial", 18, "bold"),
                 )
+
                 winningLabel.grid(row=1, column=0, columnspan=3, pady=(10, 10))
-                # print("Disabling:", len(buttons_list))
+
                 game_over = True
+
                 for button in buttons_list:
                     button["state"] = "disabled"
-            turn = "o"
-        else:
-            button["text"] = "O"
-            board[clicked] = turn
-            if checkForWin(turn) == True:
-                if checkForWin(turn) == True:
-                    winningLabel = Label(
-                        frame1,
-                        text=f"{turn} wins the game",
-                        bg="orange",
-                        font=("Arial", 18, "bold"),
-                    )
-                    winningLabel.grid(row=2, column=0, columnspan=3, pady=(10, 10))
-                    # print("Disabling:", len(buttons_list))
-                    game_over = True
-                    for button in buttons_list:
-                        button["state"] = "disabled"
 
+                return
+
+            # ---------------- COMPUTER MOVE ----------------
+            turn = "o"
+            computer_Play()
+            update_board()
+
+            # Check if computer won
+            if checkForWin("o") == True:
+                winningLabel = Label(
+                    frame1,
+                    text="O wins the game",
+                    bg="orange",
+                    font=("Arial", 18, "bold"),
+                )
+
+                winningLabel.grid(row=2, column=0, columnspan=3, pady=(10, 10))
+
+                game_over = True
+
+                for button in buttons_list:
+                    button["state"] = "disabled"
+
+                return
+
+            # Check if game is draw after computer's move
+            if checkfordraw() == True:
+                Drawlabel = Label(
+                    frame1,
+                    text="The game is draw",
+                    bg="orange",
+                    font=("Arial", 18, "bold"),
+                )
+
+                Drawlabel.grid(row=2, column=0, columnspan=3, pady=(10, 10))
+
+                game_over = True
+
+                for button in buttons_list:
+                    button["state"] = "disabled"
+
+                return
+
+            # Give turn back to player
             turn = "x"
     if checkfordraw():
         if checkForWin(turn) == False:
@@ -120,17 +215,19 @@ def play(event):
             # print("Disabling:", len(buttons_list))
             game_over = True
             for button in buttons_list:
-                button["state"] = "disabled"    
+                button["state"] = "disabled"
 
 
 def restart():
-    global turn
+    global turn,game_over
     for button in buttons_list:  # clear the text (x/o)
         button["text"] = " "
+        button["state"] = "normal"
     for i in board.keys():  # this clear dict
         board[i] = " "
 
     turn = "x"
+    game_over = False
     if winningLabel is not None:
         winningLabel.grid_remove()
         # winningLabel["bg"] = "white"
@@ -140,7 +237,6 @@ def restart():
     # titleLabel.grid(row=0, column=0)
 
 
-# neede to be fixed
 # row 1
 
 button1 = Button(
