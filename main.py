@@ -163,7 +163,7 @@ def play(event):
 
                 return
 
-            # ---------------- COMPUTER MOVE ----------------
+            # Computer move
             turn = "o"
             computer_Play()
             update_board()
@@ -206,20 +206,54 @@ def play(event):
 
             # Give turn back to player
             turn = "x"
-    if checkfordraw():
-        if checkForWin(turn) == False:
-            Drawlabel = Label(
-                frame1, text="the game is draw", bg="orange", font=("Arial", 18, "bold")
-            )
-            Drawlabel.grid(row=2, column=0, columnspan=3, pady=(10, 10))
-            # print("Disabling:", len(buttons_list))
-            game_over = True
-            for button in buttons_list:
-                button["state"] = "disabled"
+
+        else:
+            # O player's move
+            button["text"] = "O"
+            board[clicked] = turn
+
+            # Check if O won
+            if checkForWin(turn) == True:
+                winningLabel = Label(
+                    frame1,
+                    text=f"{turn} wins the game",
+                    bg="orange",
+                    font=("Arial", 18, "bold"),
+                )
+
+                winningLabel.grid(row=2, column=0, columnspan=3, pady=(10, 10))
+
+                game_over = True
+
+                for button in buttons_list:
+                    button["state"] = "disabled"
+
+                return
+
+            # Give turn back to X
+            turn = "x"
+
+            # Check for draw
+            if checkfordraw() == True:
+                Drawlabel = Label(
+                    frame1,
+                    text="The game is draw",
+                    bg="orange",
+                    font=("Arial", 18, "bold"),
+                )
+
+                Drawlabel.grid(row=2, column=0, columnspan=3, pady=(10, 10))
+
+                game_over = True
+
+                for button in buttons_list:
+                    button["state"] = "disabled"
+
+                return
 
 
 def restart():
-    global turn,game_over
+    global turn, game_over
     for button in buttons_list:  # clear the text (x/o)
         button["text"] = " "
         button["state"] = "normal"
