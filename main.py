@@ -170,7 +170,6 @@ def update_board():
 
 
 def play(event):
-
     global turn, winningLabel, Drawlabel
     global game_over
 
@@ -211,6 +210,25 @@ def play(event):
                 game_over = True
 
                 # Disable all board buttons
+                for button in buttons_list:
+                    button["state"] = "disabled"
+
+                return
+
+            # Check if the player's move filled the board
+            if checkfordraw() == True:
+
+                Drawlabel = Label(
+                    frame1,
+                    text="The game is draw",
+                    bg="orange",
+                    font=("Arial", 18, "bold"),
+                )
+
+                Drawlabel.grid(row=2, column=0, columnspan=3, pady=(10, 10))
+
+                game_over = True
+
                 for button in buttons_list:
                     button["state"] = "disabled"
 
@@ -501,8 +519,18 @@ restart_button = Button(
 )
 
 restart_button.grid(row=4, column=0, columnspan=3, pady=(20, 0))
-
-
+# single_Player_button = Button(
+#     frame2,
+#     text="Single Player",
+#     height=1,
+#     width=10,
+#     font=("arial", 18),
+#     fg="black",
+#     bg="orange",
+#     relief=RAISED,
+#     borderwidth=5,
+# )
+# single_Player_button.grid(row=5, column=1, columnspan=2)
 # Keep all board buttons in one list
 buttons_list = [
     button1,
